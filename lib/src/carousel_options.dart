@@ -35,31 +35,6 @@ enum CenterPageEnlargeStrategy {
 /// view from scratch and loses the reader's place along with anything inside a
 /// slide.
 class CarouselOptions {
-  /// Every [PointerDeviceKind], the default for [dragDevices].
-  ///
-  /// A carousel is paged by a swipe, and there is no kind that should be left
-  /// out of it. Per kind:
-  ///
-  /// * [PointerDeviceKind.touch], [PointerDeviceKind.stylus] and
-  ///   [PointerDeviceKind.invertedStylus] are direct manipulation.
-  /// * [PointerDeviceKind.trackpad] swipes with two fingers.
-  /// * [PointerDeviceKind.mouse] is the only pointer affordance left on the web
-  ///   and on desktop, because a carousel hides its scrollbar and a horizontal
-  ///   one does not answer a vertical wheel.
-  /// * [PointerDeviceKind.unknown] is what assistive tooling such as
-  ///   VoiceAccess reports.
-  ///
-  /// Listed out rather than derived from [PointerDeviceKind.values], because
-  /// the set has to be a constant.
-  static const defaultDragDevices = <PointerDeviceKind>{
-    PointerDeviceKind.touch,
-    PointerDeviceKind.mouse,
-    PointerDeviceKind.stylus,
-    PointerDeviceKind.invertedStylus,
-    PointerDeviceKind.trackpad,
-    PointerDeviceKind.unknown,
-  };
-
   /// Creates the options for a [CarouselSlider].
   const CarouselOptions({
     this.height,
@@ -96,6 +71,31 @@ class CarouselOptions {
          viewportFraction > 0,
          'CarouselOptions.viewportFraction must be greater than zero.',
        );
+
+  /// Every [PointerDeviceKind], the default for [dragDevices].
+  ///
+  /// A carousel is paged by a swipe, and there is no kind that should be left
+  /// out of it. Per kind:
+  ///
+  /// * [PointerDeviceKind.touch], [PointerDeviceKind.stylus] and
+  ///   [PointerDeviceKind.invertedStylus] are direct manipulation.
+  /// * [PointerDeviceKind.trackpad] swipes with two fingers.
+  /// * [PointerDeviceKind.mouse] is the only pointer affordance left on the web
+  ///   and on desktop, because a carousel hides its scrollbar and a horizontal
+  ///   one does not answer a vertical wheel.
+  /// * [PointerDeviceKind.unknown] is what assistive tooling such as
+  ///   VoiceAccess reports.
+  ///
+  /// Listed out rather than derived from [PointerDeviceKind.values], because
+  /// the set has to be a constant.
+  static const defaultDragDevices = <PointerDeviceKind>{
+    PointerDeviceKind.touch,
+    PointerDeviceKind.mouse,
+    PointerDeviceKind.stylus,
+    PointerDeviceKind.invertedStylus,
+    PointerDeviceKind.trackpad,
+    PointerDeviceKind.unknown,
+  };
 
   /// Set carousel height and overrides any existing [aspectRatio].
   final double? height;

@@ -1,10 +1,8 @@
-import 'dart:async';
-
 import 'package:carousel_slider_x/carousel_slider_x.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The innermost [Transform] wrapping the item that renders [text].
 Transform _transformOf(WidgetTester tester, String text) =>
@@ -31,14 +29,14 @@ void main() {
   group('CarouselSlider', () {
     testWidgets('renders items correctly', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: Scaffold(
             body: CarouselSlider(
-              options: const CarouselOptions(
+              options: CarouselOptions(
                 viewportFraction: 1.0,
                 enableInfiniteScroll: false,
               ),
-              items: const [Text('Item 1'), Text('Item 2'), Text('Item 3')],
+              items: [Text('Item 1'), Text('Item 2'), Text('Item 3')],
             ),
           ),
         ),
@@ -72,14 +70,14 @@ void main() {
 
     testWidgets('can scroll to next page', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: Scaffold(
             body: CarouselSlider(
-              options: const CarouselOptions(
+              options: CarouselOptions(
                 viewportFraction: 1.0,
                 enableInfiniteScroll: false,
               ),
-              items: const [Text('Item 1'), Text('Item 2'), Text('Item 3')],
+              items: [Text('Item 1'), Text('Item 2'), Text('Item 3')],
             ),
           ),
         ),
@@ -143,8 +141,9 @@ void main() {
         ),
       );
 
-      controller.nextPage();
+      final moved = controller.nextPage();
       await tester.pumpAndSettle();
+      await moved;
 
       expect(find.text('Item 2'), findsOneWidget);
     });
@@ -168,8 +167,9 @@ void main() {
 
       expect(find.text('Item 2'), findsOneWidget);
 
-      controller.previousPage();
+      final moved = controller.previousPage();
       await tester.pumpAndSettle();
+      await moved;
 
       expect(find.text('Item 1'), findsOneWidget);
     });
@@ -202,17 +202,17 @@ void main() {
   group('AutoPlay', () {
     testWidgets('advances automatically', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: Scaffold(
             body: CarouselSlider(
-              options: const CarouselOptions(
+              options: CarouselOptions(
                 autoPlay: true,
                 autoPlayInterval: Duration(seconds: 1),
                 autoPlayAnimationDuration: Duration(milliseconds: 200),
                 viewportFraction: 1.0,
                 enableInfiniteScroll: false,
               ),
-              items: const [Text('Item 1'), Text('Item 2')],
+              items: [Text('Item 1'), Text('Item 2')],
             ),
           ),
         ),
@@ -427,7 +427,7 @@ void main() {
     ) async {
       // Reporting on the way to arming the timer used to leave auto play
       // holding a timer that had already fired, which nothing replaced.
-      int pageChanges = 0;
+      var pageChanges = 0;
       Widget carousel(Duration animation) => MaterialApp(
         home: Scaffold(
           body: CarouselSlider(
@@ -473,7 +473,7 @@ void main() {
     ) async {
       // In release the report above is gone, and a zero-length timer that
       // schedules another zero-length timer never lets a frame through.
-      int pageChanges = 0;
+      var pageChanges = 0;
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -532,7 +532,7 @@ void main() {
       // A negative height reaches [BoxConstraints] as a non-normalized value,
       // which reports against the framework rather than against the option.
       expect(() => CarouselOptions(height: -1), throwsAssertionError);
-      expect(() => CarouselOptions(height: 0), returnsNormally);
+      expect(() => const CarouselOptions(height: 0), returnsNormally);
     });
 
     test('a negative builder itemCount is rejected at construction', () {
@@ -1006,10 +1006,13 @@ void main() {
       await tester.pumpAndSettle();
 
       controller.jumpToPage(2);
-      unawaited(controller.animateToPage(2));
-      unawaited(controller.nextPage());
-      unawaited(controller.previousPage());
+      final moves = [
+        controller.animateToPage(2),
+        controller.nextPage(),
+        controller.previousPage(),
+      ];
       await tester.pumpAndSettle();
+      await Future.wait(moves);
 
       expect(tester.takeException(), isNull);
     });
@@ -1242,7 +1245,7 @@ void main() {
                         enableInfiniteScroll: false,
                         initialPage: 2,
                       ),
-                      items: [for (var i = 0; i < items; i++) Text('I\$i')],
+                      items: [for (var i = 0; i < items; i++) Text('I$i')],
                     );
                   },
                 ),
@@ -1251,14 +1254,15 @@ void main() {
           );
           await tester.pumpAndSettle();
 
-          unawaited(
-            controller.nextPage(duration: const Duration(milliseconds: 300)),
+          final moved = controller.nextPage(
+            duration: const Duration(milliseconds: 300),
           );
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 50));
 
           setOuter(() => items = shrinkTo);
           await tester.pumpAndSettle();
+          await moved;
 
           final position = tester
               .widget<PageView>(find.byType(PageView))
@@ -1717,9 +1721,9 @@ void main() {
       final pc = tester.widget<PageView>(find.byType(PageView)).controller!;
       final before = pc.page;
 
-      unawaited(controller.nextPage());
-      unawaited(controller.previousPage());
+      final moves = [controller.nextPage(), controller.previousPage()];
       await tester.pumpAndSettle();
+      await Future.wait(moves);
 
       expect(pc.page, before);
     });
@@ -1977,8 +1981,9 @@ void main() {
       expect(pageOf.page, 0.0);
 
       // Item 4 is one step back only if the list wraps, which it does not.
-      unawaited(controller.animateToPage(4));
+      final moved = controller.animateToPage(4);
       await tester.pumpAndSettle();
+      await moved;
 
       expect(pageOf.page, 4.0);
       expect(find.text('Item 4'), findsOneWidget);
@@ -2043,10 +2048,11 @@ void main() {
       await tester.pumpWidget(carousel(infinite: true, controller: infinite));
       await tester.pumpAndSettle();
 
-      // 11 names item 1, one slide away — not six. Not awaited: the animation
-      // only advances while the tester pumps.
-      unawaited(infinite.animateToPage(11));
+      // 11 names item 1, one slide away — not six. Awaited only after pumping:
+      // the animation only advances while the tester pumps.
+      final moved = infinite.animateToPage(11);
       await tester.pumpAndSettle();
+      await moved;
       expect(changed, [1]);
       expect(find.text('Item 1'), findsOneWidget);
 
@@ -2132,7 +2138,7 @@ void main() {
     testWidgets('turning autoPlay off stops the pending slide', (tester) async {
       // [_scheduleTick] declines to schedule anything once autoPlay is off, so
       // the timer already pending is only stopped by cancelling it outright.
-      int pageChanges = 0;
+      var pageChanges = 0;
       await tester.pumpWidget(buildCarousel((_) => pageChanges++));
       await elapseIntervals(tester, 1);
       expect(pageChanges, 1);
@@ -2148,7 +2154,7 @@ void main() {
     testWidgets('a held drag holds auto play, releasing resumes it', (
       tester,
     ) async {
-      int pageChanges = 0;
+      var pageChanges = 0;
       await tester.pumpWidget(buildCarousel((_) => pageChanges++));
 
       final gesture = await tester.startGesture(
@@ -2169,7 +2175,7 @@ void main() {
     });
 
     testWidgets('a press holds auto play without any drag', (tester) async {
-      int pageChanges = 0;
+      var pageChanges = 0;
       await tester.pumpWidget(buildCarousel((_) => pageChanges++));
 
       // A lone drag recognizer wins the arena on pointer down, so the position
@@ -2240,7 +2246,7 @@ void main() {
 
     testWidgets('a trackpad pan holds auto play even when it drives a '
         'scrollable inside a slide', (tester) async {
-      int pageChanges = 0;
+      var pageChanges = 0;
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -2285,7 +2291,7 @@ void main() {
     });
 
     testWidgets('a trackpad pan holds auto play', (tester) async {
-      int pageChanges = 0;
+      var pageChanges = 0;
       await tester.pumpWidget(buildCarousel((_) => pageChanges++));
 
       // A trackpad pan is its own event family, not a pointer going down.
@@ -2305,7 +2311,7 @@ void main() {
     });
 
     testWidgets('a controller move restarts the interval', (tester) async {
-      int pageChanges = 0;
+      var pageChanges = 0;
       final controller = CarouselControllerX();
       await tester.pumpWidget(
         buildCarousel((_) => pageChanges++, controller: controller),
@@ -2313,9 +2319,12 @@ void main() {
 
       // Move every 800ms, inside the interval. Auto play must never get a turn.
       for (var i = 0; i < 4; i++) {
-        controller.nextPage(duration: const Duration(milliseconds: 100));
+        final moved = controller.nextPage(
+          duration: const Duration(milliseconds: 100),
+        );
         await tester.pump(const Duration(milliseconds: 400));
         await tester.pump(const Duration(milliseconds: 400));
+        await moved;
       }
 
       expect(pageChanges, 4);
@@ -2549,7 +2558,7 @@ void main() {
     testWidgets('a wheel notch the carousel refuses leaves auto play alone', (
       tester,
     ) async {
-      int pageChanges = 0;
+      var pageChanges = 0;
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -2686,7 +2695,10 @@ void main() {
         ),
       );
 
-      controller.animateToPage(2, duration: const Duration(seconds: 2));
+      final moved = controller.animateToPage(
+        2,
+        duration: const Duration(seconds: 2),
+      );
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pumpWidget(
         buildCarousel(
@@ -2696,6 +2708,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await moved;
 
       // The controller asked for item 2 and must be the one that decides.
       expect(find.text('Item 2'), findsOneWidget);
@@ -2805,15 +2818,15 @@ void main() {
   group('Infinite Scroll', () {
     testWidgets('wraps around to start', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: Scaffold(
             body: CarouselSlider(
-              options: const CarouselOptions(
+              options: CarouselOptions(
                 viewportFraction: 1.0,
                 enableInfiniteScroll: true,
                 initialPage: 0,
               ),
-              items: const [Text('Item 1'), Text('Item 2'), Text('Item 3')],
+              items: [Text('Item 1'), Text('Item 2'), Text('Item 3')],
             ),
           ),
         ),
@@ -2830,12 +2843,9 @@ void main() {
   group('Edge Cases & Updates', () {
     testWidgets('renders empty carousel without crashing', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: Scaffold(
-            body: CarouselSlider(
-              options: const CarouselOptions(),
-              items: const [],
-            ),
+            body: CarouselSlider(options: CarouselOptions(), items: []),
           ),
         ),
       );
@@ -2845,12 +2855,12 @@ void main() {
 
     testWidgets('updates when options change', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: Scaffold(
             body: CarouselSlider(
-              key: const ValueKey('carousel'),
-              options: const CarouselOptions(enableInfiniteScroll: false),
-              items: const [Text('1'), Text('2')],
+              key: ValueKey('carousel'),
+              options: CarouselOptions(enableInfiniteScroll: false),
+              items: [Text('1'), Text('2')],
             ),
           ),
         ),
@@ -2869,12 +2879,12 @@ void main() {
 
       // Update widget with infinite scroll enabled
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: Scaffold(
             body: CarouselSlider(
-              key: const ValueKey('carousel'),
-              options: const CarouselOptions(enableInfiniteScroll: true),
-              items: const [Text('1'), Text('2')],
+              key: ValueKey('carousel'),
+              options: CarouselOptions(enableInfiniteScroll: true),
+              items: [Text('1'), Text('2')],
             ),
           ),
         ),
@@ -2915,8 +2925,9 @@ void main() {
       final pageOf = tester.widget<PageView>(find.byType(PageView)).controller!;
       final before = pageOf.page!;
 
-      unawaited(controller.animateToPage(1));
+      final moved = controller.animateToPage(1);
       await tester.pumpAndSettle();
+      await moved;
 
       // Measured on the position: at the default viewport fraction both slides
       // are in the tree whatever the carousel is showing.
@@ -2990,8 +3001,9 @@ void main() {
       final pageOf = tester.widget<PageView>(find.byType(PageView)).controller!;
       final before = pageOf.page!;
 
-      unawaited(controller.animateToPage(3));
+      final moved = controller.animateToPage(3);
       await tester.pumpAndSettle();
+      await moved;
 
       // Item 3 of four is one step backwards from item 0, not three forwards.
       // Which item is on screen cannot tell the two apart.
@@ -3000,10 +3012,10 @@ void main() {
 
     testWidgets('Vertical zoom strategy', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: Scaffold(
             body: CarouselSlider(
-              options: const CarouselOptions(
+              options: CarouselOptions(
                 scrollDirection: Axis.vertical,
                 viewportFraction: 0.7,
                 initialPage: 1,
@@ -3011,7 +3023,7 @@ void main() {
                 enlargeCenterPage: true,
                 enlargeStrategy: CenterPageEnlargeStrategy.zoom,
               ),
-              items: const [Text('0'), Text('1'), Text('2')],
+              items: [Text('0'), Text('1'), Text('2')],
             ),
           ),
         ),
@@ -3115,8 +3127,9 @@ void main() {
         ),
       );
 
-      unawaited(controller.nextPage());
+      final moved = controller.nextPage();
       await tester.pumpAndSettle();
+      await moved;
 
       // Fractional while the slide runs, whole once it lands. `isNotEmpty`
       // alone would accept a stream of rounded indices.
@@ -3165,10 +3178,8 @@ void main() {
             behavior: const ScrollBehavior().copyWith(
               dragDevices: const {PointerDeviceKind.stylus},
             ),
-            child: Scaffold(
-              body: CarouselSlider(
-                items: const [Text('Item 1'), Text('Item 2')],
-              ),
+            child: const Scaffold(
+              body: CarouselSlider(items: [Text('Item 1'), Text('Item 2')]),
             ),
           ),
         ),
@@ -3294,8 +3305,9 @@ void main() {
       final pageOf = tester.widget<PageView>(find.byType(PageView)).controller!;
       final before = pageOf.page!;
 
-      unawaited(controller.animateToPage(3));
+      final moved = controller.animateToPage(3);
       await tester.pumpAndSettle();
+      await moved;
 
       // Straight there: three pages forwards, not the one page backwards the
       // closest occurrence would have been. Both land on item 3, so which item
@@ -3341,8 +3353,9 @@ void main() {
             .controller!
             .page!;
 
-        controller.animateToPage(9);
+        final moved = controller.animateToPage(9);
         await tester.pumpAndSettle();
+        await moved;
 
         final pageAfter = tester
             .widget<PageView>(find.byType(PageView))
@@ -3359,17 +3372,17 @@ void main() {
   group('Enlarge Strategies', () {
     testWidgets('Scale strategy renders with Transform.scale', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: Scaffold(
             body: CarouselSlider(
-              options: const CarouselOptions(
+              options: CarouselOptions(
                 viewportFraction: 0.7,
                 enlargeCenterPage: true,
                 enlargeStrategy: CenterPageEnlargeStrategy.scale,
                 initialPage: 1,
                 enableInfiniteScroll: false,
               ),
-              items: const [Text('Item 0'), Text('Item 1'), Text('Item 2')],
+              items: [Text('Item 0'), Text('Item 1'), Text('Item 2')],
             ),
           ),
         ),
@@ -3606,10 +3619,10 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: Scaffold(
             body: CarouselSlider(
-              options: const CarouselOptions(
+              options: CarouselOptions(
                 viewportFraction: 0.7,
                 enlargeCenterPage: true,
                 enlargeStrategy: CenterPageEnlargeStrategy.scale,
@@ -3617,7 +3630,7 @@ void main() {
                 initialPage: 1,
                 enableInfiniteScroll: false,
               ),
-              items: const [Text('Item 0'), Text('Item 1'), Text('Item 2')],
+              items: [Text('Item 0'), Text('Item 1'), Text('Item 2')],
             ),
           ),
         ),
@@ -3636,10 +3649,10 @@ void main() {
 
     testWidgets('enlargeFactor is clamped to 1.0', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: Scaffold(
             body: CarouselSlider(
-              options: const CarouselOptions(
+              options: CarouselOptions(
                 viewportFraction: 1.0,
                 enlargeCenterPage: true,
                 enlargeStrategy: CenterPageEnlargeStrategy.scale,
@@ -3647,7 +3660,7 @@ void main() {
                 initialPage: 1,
                 enableInfiniteScroll: false,
               ),
-              items: const [Text('Item 0'), Text('Item 1'), Text('Item 2')],
+              items: [Text('Item 0'), Text('Item 1'), Text('Item 2')],
             ),
           ),
         ),
@@ -3690,14 +3703,14 @@ void main() {
   group('disableCenter', () {
     testWidgets('when true, Center widget is not added', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: Scaffold(
             body: CarouselSlider(
-              options: const CarouselOptions(
+              options: CarouselOptions(
                 disableCenter: true,
                 enableInfiniteScroll: false,
               ),
-              items: const [Text('Item 1')],
+              items: [Text('Item 1')],
             ),
           ),
         ),
@@ -3712,14 +3725,14 @@ void main() {
 
     testWidgets('when false, Center widget wraps each item', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: Scaffold(
             body: CarouselSlider(
-              options: const CarouselOptions(
+              options: CarouselOptions(
                 disableCenter: false,
                 enableInfiniteScroll: false,
               ),
-              items: const [Text('Item 1')],
+              items: [Text('Item 1')],
             ),
           ),
         ),
@@ -3735,16 +3748,16 @@ void main() {
   group('Vertical scrolling', () {
     testWidgets('scrolls vertically', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: Scaffold(
             body: CarouselSlider(
-              options: const CarouselOptions(
+              options: CarouselOptions(
                 scrollDirection: Axis.vertical,
                 viewportFraction: 1.0,
                 enableInfiniteScroll: false,
                 height: 400,
               ),
-              items: const [Text('Item 1'), Text('Item 2')],
+              items: [Text('Item 1'), Text('Item 2')],
             ),
           ),
         ),
@@ -3765,16 +3778,16 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: Scaffold(
             body: CarouselSlider(
-              key: const ValueKey('carousel'),
-              options: const CarouselOptions(
+              key: ValueKey('carousel'),
+              options: CarouselOptions(
                 initialPage: 0,
                 viewportFraction: 1.0,
                 enableInfiniteScroll: false,
               ),
-              items: const [Text('1'), Text('2'), Text('3')],
+              items: [Text('1'), Text('2'), Text('3')],
             ),
           ),
         ),
@@ -3784,16 +3797,16 @@ void main() {
 
       // Update with new initialPage
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: Scaffold(
             body: CarouselSlider(
-              key: const ValueKey('carousel'),
-              options: const CarouselOptions(
+              key: ValueKey('carousel'),
+              options: CarouselOptions(
                 initialPage: 2,
                 viewportFraction: 1.0,
                 enableInfiniteScroll: false,
               ),
-              items: const [Text('1'), Text('2'), Text('3')],
+              items: [Text('1'), Text('2'), Text('3')],
             ),
           ),
         ),
@@ -3805,16 +3818,16 @@ void main() {
 
     testWidgets('handles autoPlay toggle via options update', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: Scaffold(
             body: CarouselSlider(
-              key: const ValueKey('carousel'),
-              options: const CarouselOptions(
+              key: ValueKey('carousel'),
+              options: CarouselOptions(
                 autoPlay: false,
                 viewportFraction: 1.0,
                 enableInfiniteScroll: false,
               ),
-              items: const [Text('1'), Text('2')],
+              items: [Text('1'), Text('2')],
             ),
           ),
         ),
@@ -3822,18 +3835,18 @@ void main() {
 
       // Enable auto play
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: Scaffold(
             body: CarouselSlider(
-              key: const ValueKey('carousel'),
-              options: const CarouselOptions(
+              key: ValueKey('carousel'),
+              options: CarouselOptions(
                 autoPlay: true,
                 autoPlayInterval: Duration(seconds: 1),
                 autoPlayAnimationDuration: Duration(milliseconds: 200),
                 viewportFraction: 1.0,
                 enableInfiniteScroll: false,
               ),
-              items: const [Text('1'), Text('2')],
+              items: [Text('1'), Text('2')],
             ),
           ),
         ),
@@ -3876,8 +3889,11 @@ void main() {
       await tester.pumpWidget(build(second));
       await tester.pumpAndSettle();
 
-      second.nextPage(duration: const Duration(milliseconds: 100));
+      final moved = second.nextPage(
+        duration: const Duration(milliseconds: 100),
+      );
       await tester.pumpAndSettle();
+      await moved;
 
       expect(find.text('2'), findsOneWidget);
     });
@@ -3909,8 +3925,9 @@ void main() {
       await tester.pumpAndSettle();
 
       // The detached controller must not move the carousel any more.
-      first.nextPage(duration: const Duration(milliseconds: 100));
+      final moved = first.nextPage(duration: const Duration(milliseconds: 100));
       await tester.pumpAndSettle();
+      await moved;
 
       expect(find.text('1'), findsOneWidget);
     });
@@ -4311,8 +4328,9 @@ void main() {
           .controller!
           .page!;
 
-      controller.animateToPage(0);
+      final moved = controller.animateToPage(0);
       await tester.pumpAndSettle();
+      await moved;
 
       final pageAfter = tester
           .widget<PageView>(find.byType(PageView))
@@ -4338,13 +4356,13 @@ void main() {
           home: Scaffold(
             body: PageStorage(
               bucket: bucket,
-              child: CarouselSlider(
-                options: const CarouselOptions(
+              child: const CarouselSlider(
+                options: CarouselOptions(
                   pageViewKey: pageKey,
                   enableInfiniteScroll: false,
                   viewportFraction: 1.0,
                 ),
-                items: const [Text('A'), Text('B'), Text('C')],
+                items: [Text('A'), Text('B'), Text('C')],
               ),
             ),
           ),
@@ -4361,7 +4379,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: PageStorage(bucket: bucket, child: SizedBox()),
+            body: PageStorage(bucket: bucket, child: const SizedBox()),
           ),
         ),
       );
@@ -4372,13 +4390,13 @@ void main() {
           home: Scaffold(
             body: PageStorage(
               bucket: bucket,
-              child: CarouselSlider(
-                options: const CarouselOptions(
+              child: const CarouselSlider(
+                options: CarouselOptions(
                   pageViewKey: pageKey,
                   enableInfiniteScroll: false,
                   viewportFraction: 1.0,
                 ),
-                items: const [Text('A'), Text('B'), Text('C')],
+                items: [Text('A'), Text('B'), Text('C')],
               ),
             ),
           ),
@@ -4461,8 +4479,8 @@ void main() {
         home: Scaffold(
           body: PageStorage(
             bucket: bucket,
-            child: CarouselSlider(
-              options: const CarouselOptions(
+            child: const CarouselSlider(
+              options: CarouselOptions(
                 pageViewKey: pageKey,
                 enableInfiniteScroll: false,
                 viewportFraction: 1.0,
@@ -4470,7 +4488,7 @@ void main() {
                 enlargeStrategy: CenterPageEnlargeStrategy.scale,
                 enlargeFactor: 0.3,
               ),
-              items: const [Text('A'), Text('B'), Text('C')],
+              items: [Text('A'), Text('B'), Text('C')],
             ),
           ),
         ),
@@ -4497,15 +4515,15 @@ void main() {
       // A carousel does not require a [Navigator] above it, so there may be no
       // bucket to restore a position from.
       await tester.pumpWidget(
-        Directionality(
+        const Directionality(
           textDirection: TextDirection.ltr,
           child: CarouselSlider(
-            options: const CarouselOptions(
+            options: CarouselOptions(
               height: 200,
               viewportFraction: 1.0,
               enlargeCenterPage: true,
             ),
-            items: const [Text('A'), Text('B'), Text('C')],
+            items: [Text('A'), Text('B'), Text('C')],
           ),
         ),
       );
@@ -4586,17 +4604,17 @@ void main() {
   group('AutoPlay dispose safety', () {
     testWidgets('no crash when disposed during autoplay', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: Scaffold(
             body: CarouselSlider(
-              options: const CarouselOptions(
+              options: CarouselOptions(
                 autoPlay: true,
                 autoPlayInterval: Duration(milliseconds: 100),
                 autoPlayAnimationDuration: Duration(milliseconds: 50),
                 viewportFraction: 1.0,
                 enableInfiniteScroll: true,
               ),
-              items: const [Text('Item 1'), Text('Item 2'), Text('Item 3')],
+              items: [Text('Item 1'), Text('Item 2'), Text('Item 3')],
             ),
           ),
         ),
