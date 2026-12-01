@@ -21,7 +21,7 @@ https://koji-1009.github.io/flutter_carousel_slider/
 
 ## Installation
 
-Add `carousel_slider_x: ^7.0.0` to your `pubspec.yaml` dependencies.
+Add `carousel_slider_x: ^8.0.0` to your `pubspec.yaml` dependencies.
 And import it:
 
 ```dart
