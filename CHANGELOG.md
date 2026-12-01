@@ -1,3 +1,9 @@
+## 8.0.1
+
+### Other
+
+* The tests no longer depend on the `material_ui` package; they use only `package:flutter/widgets.dart`, as the library does.
+
 ## 8.0.0
 
 ### Breaking
