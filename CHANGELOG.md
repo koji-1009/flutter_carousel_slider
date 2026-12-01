@@ -1,3 +1,9 @@
+## 8.0.0
+
+### Breaking
+
+* Migrates to material_ui and cupertino_ui packages.
+
 ## 7.0.1
 
 ### Fixed

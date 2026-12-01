@@ -1,6 +1,6 @@
 import 'package:carousel_slider_x/carousel_slider_x.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// One [CarouselOptions] per field, each differing from `const CarouselOptions()`
