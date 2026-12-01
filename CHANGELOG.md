@@ -2,7 +2,12 @@
 
 ### Breaking
 
-* Migrates to material_ui and cupertino_ui packages.
+* Requires Dart 3.13 and Flutter 3.47 or later.
+
+### Other
+
+* The example and the tests use the `material_ui` package in place of `package:flutter/material.dart`. The library itself still imports only `package:flutter/widgets.dart` and gains no dependency.
+* Enables stricter lint rules and `strict-inference`. The tests now check that the futures returned by `CarouselControllerX` complete.
 
 ## 7.0.1
 
