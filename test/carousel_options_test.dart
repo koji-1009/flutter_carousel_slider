@@ -1,7 +1,7 @@
 import 'package:carousel_slider_x/carousel_slider_x.dart';
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// One [CarouselOptions] per field, each differing from `const CarouselOptions()`
 /// in that single field only.
@@ -98,7 +98,7 @@ void main() {
       const options1 = CarouselOptions(
         dragDevices: {PointerDeviceKind.touch, PointerDeviceKind.mouse},
       );
-      final options2 = CarouselOptions(
+      const options2 = CarouselOptions(
         dragDevices: {PointerDeviceKind.mouse, PointerDeviceKind.touch},
       );
       const options3 = CarouselOptions(dragDevices: {PointerDeviceKind.touch});
