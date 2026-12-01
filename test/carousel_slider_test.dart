@@ -1,8 +1,8 @@
 import 'package:carousel_slider_x/carousel_slider_x.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 /// The innermost [Transform] wrapping the item that renders [text].
 Transform _transformOf(WidgetTester tester, String text) =>
@@ -25,12 +25,44 @@ Widget _constItemBuilder(BuildContext context, int index, int realIndex) =>
 
 const _quick = Duration(milliseconds: 100);
 
+/// A [WidgetsApp] standing in for `MaterialApp`, so the tests depend on the
+/// widgets layer only, as the library does.
+class _TestApp extends StatelessWidget {
+  const _TestApp({required this.home, this.navigatorKey});
+
+  final Widget home;
+  final GlobalKey<NavigatorState>? navigatorKey;
+
+  @override
+  Widget build(BuildContext context) => WidgetsApp(
+    navigatorKey: navigatorKey,
+    color: const Color(0xFF000000),
+    home: home,
+    pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
+      settings: settings,
+      pageBuilder: (context, _, _) => builder(context),
+    ),
+  );
+}
+
+/// Stands in for `Scaffold`'s body slot: loose constraints up to the screen
+/// size, with the child placed at the top-left corner.
+class _TestScaffold extends StatelessWidget {
+  const _TestScaffold({this.body});
+
+  final Widget? body;
+
+  @override
+  Widget build(BuildContext context) =>
+      Align(alignment: Alignment.topLeft, child: body);
+}
+
 void main() {
   group('CarouselSlider', () {
     testWidgets('renders items correctly', (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
+        const _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               options: CarouselOptions(
                 viewportFraction: 1.0,
@@ -48,8 +80,8 @@ void main() {
 
     testWidgets('renders items using builder', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
+        _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider.builder(
               itemCount: 3,
               options: const CarouselOptions(
@@ -70,8 +102,8 @@ void main() {
 
     testWidgets('can scroll to next page', (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
+        const _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               options: CarouselOptions(
                 viewportFraction: 1.0,
@@ -95,8 +127,8 @@ void main() {
       int? changedIndex;
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
+        _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               options: const CarouselOptions(
                 viewportFraction: 1.0,
@@ -127,8 +159,8 @@ void main() {
 
     testWidgets('nextPage moves to next item', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
+        _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               carouselController: controller,
               options: const CarouselOptions(
@@ -150,8 +182,8 @@ void main() {
 
     testWidgets('previousPage moves to previous item', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
+        _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               carouselController: controller,
               options: const CarouselOptions(
@@ -178,8 +210,8 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
+        _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               carouselController: controller,
               options: const CarouselOptions(
@@ -202,8 +234,8 @@ void main() {
   group('AutoPlay', () {
     testWidgets('advances automatically', (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
+        const _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               options: CarouselOptions(
                 autoPlay: true,
@@ -245,8 +277,8 @@ void main() {
       required CenterPageEnlargeStrategy strategy,
     }) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
+        _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               options: CarouselOptions(
                 height: 300,
@@ -302,8 +334,8 @@ void main() {
   });
 
   group('option validation', () {
-    Widget build(CarouselOptions options) => MaterialApp(
-      home: Scaffold(
+    Widget build(CarouselOptions options) => _TestApp(
+      home: _TestScaffold(
         body: CarouselSlider(
           options: options,
           items: const [Text('Item 0'), Text('Item 1')],
@@ -396,8 +428,8 @@ void main() {
     ) async {
       // Not on the next tick: that report names a timer callback rather than
       // the rebuild that wrote the value, and it arrives an interval late.
-      Widget carousel(Duration animation) => MaterialApp(
-        home: Scaffold(
+      Widget carousel(Duration animation) => _TestApp(
+        home: _TestScaffold(
           body: CarouselSlider(
             options: CarouselOptions(
               height: 400,
@@ -428,8 +460,8 @@ void main() {
       // Reporting on the way to arming the timer used to leave auto play
       // holding a timer that had already fired, which nothing replaced.
       var pageChanges = 0;
-      Widget carousel(Duration animation) => MaterialApp(
-        home: Scaffold(
+      Widget carousel(Duration animation) => _TestApp(
+        home: _TestScaffold(
           body: CarouselSlider(
             options: CarouselOptions(
               height: 400,
@@ -475,8 +507,8 @@ void main() {
       // schedules another zero-length timer never lets a frame through.
       var pageChanges = 0;
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
+        _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               options: const CarouselOptions(
                 height: 400,
@@ -556,7 +588,7 @@ void main() {
       addTearDown(controller.dispose);
 
       await tester.pumpWidget(
-        MaterialApp(
+        _TestApp(
           // A [Stack] rather than a [Column]: the failed build is replaced by
           // an error widget, and a column would report its overflow as a
           // second exception on top of the one under test.
@@ -590,8 +622,8 @@ void main() {
       tester,
     ) async {
       final controller = CarouselControllerX();
-      Widget build(Key key) => MaterialApp(
-        home: Scaffold(
+      Widget build(Key key) => _TestApp(
+        home: _TestScaffold(
           body: CarouselSlider(
             key: key,
             carouselController: controller,
@@ -622,8 +654,8 @@ void main() {
       expect(_constBuilder.itemCount, 4);
 
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(body: SizedBox(height: 400, child: _constDirect)),
+        const _TestApp(
+          home: _TestScaffold(body: SizedBox(height: 400, child: _constDirect)),
         ),
       );
       await tester.pumpAndSettle();
@@ -634,8 +666,8 @@ void main() {
     testWidgets('rebuilding the page view from scratch does not throw', (
       tester,
     ) async {
-      Widget build({double? height}) => MaterialApp(
-        home: Scaffold(
+      Widget build({double? height}) => _TestApp(
+        home: _TestScaffold(
           body: CarouselSlider(
             options: CarouselOptions(
               height: height,
@@ -664,8 +696,8 @@ void main() {
     ) async {
       final seen = <int>[];
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
+        _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               options: const CarouselOptions(
                 autoPlay: true,
@@ -699,8 +731,8 @@ void main() {
     ) async {
       Future<List<double>> centresFor({required bool reverse}) async {
         await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
+          _TestApp(
+            home: _TestScaffold(
               body: CarouselSlider(
                 options: CarouselOptions(
                   height: 200,
@@ -738,8 +770,8 @@ void main() {
       // soon as the first frame was done, for output that never differed.
       final builds = <int, int>{};
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
+        _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider.builder(
               itemCount: 5,
               options: const CarouselOptions(height: 300, initialPage: 2),
@@ -764,8 +796,8 @@ void main() {
       // for, and the other two strategies leave it alone.
       Future<Rect> rectFor(CenterPageEnlargeStrategy strategy) async {
         await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
+          _TestApp(
+            home: _TestScaffold(
               body: CarouselSlider(
                 options: CarouselOptions(
                   height: 300,
@@ -805,8 +837,8 @@ void main() {
         Widget Function(Widget) frame,
       ) async {
         await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
+          _TestApp(
+            home: _TestScaffold(
               body: frame(
                 CarouselSlider(
                   options: const CarouselOptions(
@@ -862,8 +894,8 @@ void main() {
           required bool enlargeCenterPage,
         }) async {
           await tester.pumpWidget(
-            MaterialApp(
-              home: Scaffold(
+            _TestApp(
+              home: _TestScaffold(
                 body: CarouselSlider(
                   options: CarouselOptions(
                     scrollDirection: axis,
@@ -917,8 +949,8 @@ void main() {
       double aspectRatio = 16 / 9,
       int items = 5,
       CarouselControllerX? controller,
-    }) => MaterialApp(
-      home: Scaffold(
+    }) => _TestApp(
+      home: _TestScaffold(
         body: CarouselSlider(
           carouselController: controller,
           options: CarouselOptions(
@@ -950,8 +982,8 @@ void main() {
           addTearDown(controller.dispose);
           var callDuringBuild = false;
 
-          Widget carousel({required bool second}) => MaterialApp(
-            home: Scaffold(
+          Widget carousel({required bool second}) => _TestApp(
+            home: _TestScaffold(
               body: CarouselSlider.builder(
                 carouselController: controller,
                 itemCount: 5,
@@ -993,8 +1025,8 @@ void main() {
       final controller = CarouselControllerX();
       addTearDown(controller.dispose);
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
+        _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               carouselController: controller,
               options: const CarouselOptions(height: 200),
@@ -1025,8 +1057,8 @@ void main() {
       // a scroll activity on a carousel with nothing to scroll.
       final scrolled = <double>[];
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
+        _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               options: const CarouselOptions(
                 height: 200,
@@ -1056,8 +1088,8 @@ void main() {
       // virtual offset, not before: the stale position maps through the offset
       // to an arbitrary item, and that item is both reported and painted.
       final changed = <int>[];
-      Widget carousel(int items) => MaterialApp(
-        home: Scaffold(
+      Widget carousel(int items) => _TestApp(
+        home: _TestScaffold(
           body: CarouselSlider(
             options: const CarouselOptions(height: 200, viewportFraction: 1.0),
             onPageChanged: changed.add,
@@ -1081,8 +1113,8 @@ void main() {
       // There is no item to name, and a caller indexing its own list with
       // whatever was reported would throw.
       final changed = <int>[];
-      Widget carousel(int items) => MaterialApp(
-        home: Scaffold(
+      Widget carousel(int items) => _TestApp(
+        home: _TestScaffold(
           body: CarouselSlider(
             options: const CarouselOptions(height: 200, viewportFraction: 1.0),
             onPageChanged: changed.add,
@@ -1111,8 +1143,8 @@ void main() {
       // item the reader is not on, which also poisons the record so the next
       // genuine arrival there is swallowed.
       final changed = <int>[];
-      Widget carousel({required bool infinite}) => MaterialApp(
-        home: Scaffold(
+      Widget carousel({required bool infinite}) => _TestApp(
+        home: _TestScaffold(
           body: CarouselSlider(
             options: CarouselOptions(
               height: 200,
@@ -1142,8 +1174,8 @@ void main() {
       // position. Slides already built keep the old one unless something asks
       // for them again, and the page view keeps them for the life of the
       // widget.
-      Widget carousel({required bool infinite}) => MaterialApp(
-        home: Scaffold(
+      Widget carousel({required bool infinite}) => _TestApp(
+        home: _TestScaffold(
           body: CarouselSlider(
             options: CarouselOptions(
               height: 200,
@@ -1172,8 +1204,8 @@ void main() {
         // The page the reader is on can stop existing. Aiming the position at
         // it anyway puts it past maxScrollExtent, where there is nothing to
         // draw, until it ballistics back.
-        Widget carousel(int items, double fraction) => MaterialApp(
-          home: Scaffold(
+        Widget carousel(int items, double fraction) => _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               options: CarouselOptions(
                 height: 200,
@@ -1232,8 +1264,8 @@ void main() {
           var items = 5;
           late StateSetter setOuter;
           await tester.pumpWidget(
-            MaterialApp(
-              home: Scaffold(
+            _TestApp(
+              home: _TestScaffold(
                 body: StatefulBuilder(
                   builder: (context, setState) {
                     setOuter = setState;
@@ -1280,8 +1312,8 @@ void main() {
       // A position at rest is clamped by the layout itself when the content
       // shrinks. One that is moving is not: the physics let the movement finish
       // and leave it past the end, where the page view draws nothing.
-      Widget carousel(int items) => MaterialApp(
-        home: Scaffold(
+      Widget carousel(int items) => _TestApp(
+        home: _TestScaffold(
           body: CarouselSlider(
             options: const CarouselOptions(
               height: 200,
@@ -1330,8 +1362,8 @@ void main() {
     testWidgets('a list narrowing to one item never leaves it blank', (
       tester,
     ) async {
-      Widget carousel(int items) => MaterialApp(
-        home: Scaffold(
+      Widget carousel(int items) => _TestApp(
+        home: _TestScaffold(
           body: CarouselSlider(
             options: const CarouselOptions(
               height: 200,
@@ -1378,8 +1410,8 @@ void main() {
         tester.view.devicePixelRatio = 1.0;
         addTearDown(tester.view.reset);
 
-        Widget carousel(int items) => MaterialApp(
-          home: Scaffold(
+        Widget carousel(int items) => _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               options: const CarouselOptions(
                 height: 200,
@@ -1409,8 +1441,8 @@ void main() {
     ) async {
       // More of the viewport per slide means more pages are reachable, never
       // fewer, so nothing here may pull the reader towards the start.
-      Widget carousel(double fraction) => MaterialApp(
-        home: Scaffold(
+      Widget carousel(double fraction) => _TestApp(
+        home: _TestScaffold(
           body: CarouselSlider(
             options: CarouselOptions(
               height: 200,
@@ -1444,8 +1476,8 @@ void main() {
       final controller = CarouselControllerX();
       addTearDown(controller.dispose);
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
+        _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               carouselController: controller,
               options: const CarouselOptions(
@@ -1485,8 +1517,8 @@ void main() {
       // index. A position left past it draws nothing on the far side of the
       // viewport, and the physics walk it back a frame at a time.
       final changed = <int>[];
-      Widget carousel({required bool padEnds}) => MaterialApp(
-        home: Scaffold(
+      Widget carousel({required bool padEnds}) => _TestApp(
+        home: _TestScaffold(
           body: CarouselSlider(
             options: CarouselOptions(
               height: 200,
@@ -1522,8 +1554,8 @@ void main() {
       // page-to-item mapping honest, but it throws away everything inside every
       // slide with it — a focused field, a playing video, an expanded card. It
       // is only worth that when the slides are being renumbered anyway.
-      Widget carousel(double fraction) => MaterialApp(
-        home: Scaffold(
+      Widget carousel(double fraction) => _TestApp(
+        home: _TestScaffold(
           body: CarouselSlider(
             options: CarouselOptions(
               height: 200,
@@ -1566,8 +1598,8 @@ void main() {
       // that switching the effect changes what it does rather than whether it
       // is there. A different widget at that slot would take every slide's
       // state with it.
-      Widget carousel({required bool enlarge}) => MaterialApp(
-        home: Scaffold(
+      Widget carousel({required bool enlarge}) => _TestApp(
+        home: _TestScaffold(
           body: CarouselSlider(
             options: CarouselOptions(
               height: 200,
@@ -1602,8 +1634,8 @@ void main() {
       // PageStorage restores the page the carousel was last left on, and does
       // it before the page the fresh controller was given takes effect.
       final bucket = PageStorageBucket();
-      Widget carousel(int initialPage) => MaterialApp(
-        home: Scaffold(
+      Widget carousel(int initialPage) => _TestApp(
+        home: _TestScaffold(
           body: PageStorage(
             bucket: bucket,
             child: CarouselSlider(
@@ -1641,8 +1673,8 @@ void main() {
         'late', (tester) async {
       // The starting position is resolved against the item count, and one
       // resolved against no items says nothing about where to open.
-      Widget carousel(int items) => MaterialApp(
-        home: Scaffold(
+      Widget carousel(int items) => _TestApp(
+        home: _TestScaffold(
           body: CarouselSlider(
             options: const CarouselOptions(
               height: 200,
@@ -1669,8 +1701,8 @@ void main() {
       // rebuild notified from inside the build phase, and an indicator
       // repainting itself from onScrolled failed its setState there.
       final rebuilds = <double>[];
-      Widget carousel(double fraction) => MaterialApp(
-        home: Scaffold(
+      Widget carousel(double fraction) => _TestApp(
+        home: _TestScaffold(
           body: StatefulBuilder(
             builder: (context, setInner) => CarouselSlider(
               options: CarouselOptions(height: 200, viewportFraction: fraction),
@@ -1704,8 +1736,8 @@ void main() {
       final controller = CarouselControllerX();
       addTearDown(controller.dispose);
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
+        _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               carouselController: controller,
               options: const CarouselOptions(
@@ -1736,8 +1768,8 @@ void main() {
       // the record with the raw number instead makes the next thing that asks
       // for a report emit one for a slide that never moved.
       final changed = <int>[];
-      Widget carousel(int items) => MaterialApp(
-        home: Scaffold(
+      Widget carousel(int items) => _TestApp(
+        home: _TestScaffold(
           body: CarouselSlider(
             options: const CarouselOptions(
               height: 200,
@@ -1773,8 +1805,8 @@ void main() {
       // showing nothing at all, while onPageChanged had already reported the
       // slide the reader could not see.
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
+        const _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               options: CarouselOptions(
                 height: 200,
@@ -1799,8 +1831,8 @@ void main() {
       // carousel that leaves that offset while it has one item lands back on it
       // a frame late, and draws one frame of whichever slide the stale position
       // happens to map to.
-      Widget carousel(int items) => MaterialApp(
-        home: Scaffold(
+      Widget carousel(int items) => _TestApp(
+        home: _TestScaffold(
           body: CarouselSlider(
             options: const CarouselOptions(height: 200, viewportFraction: 1.0),
             items: [for (var i = 0; i < items; i++) Text('Item $i')],
@@ -1823,8 +1855,8 @@ void main() {
       tester,
     ) async {
       // Search-as-you-type narrowing to a single hit and widening again.
-      Widget carousel(int items) => MaterialApp(
-        home: Scaffold(
+      Widget carousel(int items) => _TestApp(
+        home: _TestScaffold(
           body: CarouselSlider(
             options: const CarouselOptions(height: 200, viewportFraction: 1.0),
             items: [for (var i = 0; i < items; i++) Text('Item $i')],
@@ -1856,8 +1888,8 @@ void main() {
         // view, so the last index reported used to name an item the list no
         // longer had.
         final changed = <int>[];
-        Widget carousel(int items) => MaterialApp(
-          home: Scaffold(
+        Widget carousel(int items) => _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               options: CarouselOptions(
                 height: 200,
@@ -1894,8 +1926,8 @@ void main() {
       tester,
     ) async {
       final changed = <int>[];
-      Widget carousel(int items) => MaterialApp(
-        home: Scaffold(
+      Widget carousel(int items) => _TestApp(
+        home: _TestScaffold(
           body: CarouselSlider(
             options: const CarouselOptions(height: 200, viewportFraction: 1.0),
             onPageChanged: changed.add,
@@ -1925,8 +1957,8 @@ void main() {
       // index alone cannot tell one occurrence from the other.
       final seen = <int, int>{};
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
+        _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider.builder(
               itemCount: 3,
               options: const CarouselOptions(
@@ -1962,8 +1994,8 @@ void main() {
       final controller = CarouselControllerX();
       addTearDown(controller.dispose);
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
+        _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               carouselController: controller,
               options: const CarouselOptions(
@@ -1995,8 +2027,8 @@ void main() {
       // The shrink ratio goes negative for anything more than a page from the
       // centre, and Curves.easeOut asserts on an input outside 0..1.
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
+        _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               options: const CarouselOptions(
                 height: 200,
@@ -2028,8 +2060,8 @@ void main() {
       Widget carousel({
         required bool infinite,
         required CarouselControllerX controller,
-      }) => MaterialApp(
-        home: Scaffold(
+      }) => _TestApp(
+        home: _TestScaffold(
           body: CarouselSlider(
             carouselController: controller,
             options: CarouselOptions(
@@ -2106,8 +2138,8 @@ void main() {
       Axis scrollDirection = Axis.horizontal,
       Duration animation = const Duration(milliseconds: 100),
       bool autoPlay = true,
-    }) => MaterialApp(
-      home: Scaffold(
+    }) => _TestApp(
+      home: _TestScaffold(
         body: CarouselSlider(
           carouselController: controller,
           options: CarouselOptions(
@@ -2201,8 +2233,8 @@ void main() {
       final shown = <int>[];
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
+        _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               options: const CarouselOptions(
                 autoPlay: true,
@@ -2248,8 +2280,8 @@ void main() {
         'scrollable inside a slide', (tester) async {
       var pageChanges = 0;
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
+        _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               options: const CarouselOptions(
                 autoPlay: true,
@@ -2471,9 +2503,9 @@ void main() {
       var pageChanges = 0;
       final navigator = GlobalKey<NavigatorState>();
       await tester.pumpWidget(
-        MaterialApp(
+        _TestApp(
           navigatorKey: navigator,
-          home: Scaffold(
+          home: _TestScaffold(
             body: CarouselSlider(
               options: const CarouselOptions(
                 autoPlay: true,
@@ -2489,8 +2521,14 @@ void main() {
         ),
       );
 
+      // Instant transitions keep the push and the pop clear of the auto play
+      // ticks, so exactly one tick falls in the interval after the pop.
       navigator.currentState!.push(
-        MaterialPageRoute<void>(builder: (_) => const Scaffold()),
+        PageRouteBuilder<void>(
+          transitionDuration: Duration.zero,
+          reverseTransitionDuration: Duration.zero,
+          pageBuilder: (_, _, _) => const _TestScaffold(),
+        ),
       );
       await tester.pumpAndSettle();
       await elapseIntervals(tester, 3);
@@ -2560,8 +2598,8 @@ void main() {
     ) async {
       var pageChanges = 0;
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
+        _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               options: const CarouselOptions(
                 autoPlay: true,
@@ -2603,8 +2641,8 @@ void main() {
         'per cycle', (tester) async {
       final pages = <int>[];
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
+        _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               options: const CarouselOptions(
                 autoPlay: true,
@@ -2740,8 +2778,8 @@ void main() {
       // change can be reported however far auto play drives it.
       final scrolled = <double>[];
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
+        _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               options: const CarouselOptions(
                 height: 400,
@@ -2818,8 +2856,8 @@ void main() {
   group('Infinite Scroll', () {
     testWidgets('wraps around to start', (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
+        const _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               options: CarouselOptions(
                 viewportFraction: 1.0,
@@ -2843,8 +2881,8 @@ void main() {
   group('Edge Cases & Updates', () {
     testWidgets('renders empty carousel without crashing', (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
+        const _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(options: CarouselOptions(), items: []),
           ),
         ),
@@ -2855,8 +2893,8 @@ void main() {
 
     testWidgets('updates when options change', (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
+        const _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               key: ValueKey('carousel'),
               options: CarouselOptions(enableInfiniteScroll: false),
@@ -2879,8 +2917,8 @@ void main() {
 
       // Update widget with infinite scroll enabled
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
+        const _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               key: ValueKey('carousel'),
               options: CarouselOptions(enableInfiniteScroll: true),
@@ -2911,8 +2949,8 @@ void main() {
 
     testWidgets('animateToPage triggers animation', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
+        _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               carouselController: controller,
               options: const CarouselOptions(enableInfiniteScroll: false),
@@ -2939,8 +2977,8 @@ void main() {
       final controller2 = CarouselControllerX();
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
+        _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               carouselController: controller1,
               options: const CarouselOptions(enableInfiniteScroll: false),
@@ -2952,8 +2990,8 @@ void main() {
 
       // Update widget with new controller
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
+        _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               carouselController: controller2,
               options: const CarouselOptions(enableInfiniteScroll: false),
@@ -2983,8 +3021,8 @@ void main() {
     ) async {
       final controller = CarouselControllerX();
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
+        _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               carouselController: controller,
               options: const CarouselOptions(
@@ -3012,8 +3050,8 @@ void main() {
 
     testWidgets('Vertical zoom strategy', (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
+        const _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               options: CarouselOptions(
                 scrollDirection: Axis.vertical,
@@ -3043,8 +3081,8 @@ void main() {
 
     testWidgets('Height strategy', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
+        _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               options: const CarouselOptions(
                 height: 200,
@@ -3079,8 +3117,8 @@ void main() {
       final positions = <double>[];
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
+        _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               options: const CarouselOptions(
                 viewportFraction: 1.0,
@@ -3110,8 +3148,8 @@ void main() {
       final positions = <double>[];
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
+        _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               carouselController: controller,
               options: const CarouselOptions(
@@ -3144,8 +3182,8 @@ void main() {
       Set<PointerDeviceKind> dragDevices = CarouselOptions.defaultDragDevices,
       ScrollPhysics? scrollPhysics,
       void Function(int index)? onPageChanged,
-    }) => MaterialApp(
-      home: Scaffold(
+    }) => _TestApp(
+      home: _TestScaffold(
         body: CarouselSlider(
           options: CarouselOptions(
             viewportFraction: 1.0,
@@ -3173,12 +3211,12 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(
+        _TestApp(
           home: ScrollConfiguration(
             behavior: const ScrollBehavior().copyWith(
               dragDevices: const {PointerDeviceKind.stylus},
             ),
-            child: const Scaffold(
+            child: const _TestScaffold(
               body: CarouselSlider(items: [Text('Item 1'), Text('Item 2')]),
             ),
           ),
@@ -3287,8 +3325,8 @@ void main() {
       final controller = CarouselControllerX();
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
+        _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               carouselController: controller,
               options: const CarouselOptions(
@@ -3325,8 +3363,8 @@ void main() {
         int? lastChangedIndex;
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
+          _TestApp(
+            home: _TestScaffold(
               body: CarouselSlider(
                 carouselController: controller,
                 options: const CarouselOptions(
@@ -3372,8 +3410,8 @@ void main() {
   group('Enlarge Strategies', () {
     testWidgets('Scale strategy renders with Transform.scale', (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
+        const _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               options: CarouselOptions(
                 viewportFraction: 0.7,
@@ -3414,10 +3452,10 @@ void main() {
         // round, and a non-directional alignment would leave every side item
         // anchored on the edge facing away from the centre.
         await tester.pumpWidget(
-          MaterialApp(
+          _TestApp(
             home: Directionality(
               textDirection: direction,
-              child: Scaffold(
+              child: _TestScaffold(
                 body: CarouselSlider(
                   options: const CarouselOptions(
                     viewportFraction: 0.7,
@@ -3462,8 +3500,8 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
+        _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               options: const CarouselOptions(
                 aspectRatio: 2.0,
@@ -3521,8 +3559,8 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
+        _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               options: const CarouselOptions(
                 scrollDirection: Axis.vertical,
@@ -3565,8 +3603,8 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
+        _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               options: const CarouselOptions(
                 aspectRatio: 2.0,
@@ -3619,8 +3657,8 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
+        const _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               options: CarouselOptions(
                 viewportFraction: 0.7,
@@ -3649,8 +3687,8 @@ void main() {
 
     testWidgets('enlargeFactor is clamped to 1.0', (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
+        const _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               options: CarouselOptions(
                 viewportFraction: 1.0,
@@ -3703,8 +3741,8 @@ void main() {
   group('disableCenter', () {
     testWidgets('when true, Center widget is not added', (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
+        const _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               options: CarouselOptions(
                 disableCenter: true,
@@ -3725,8 +3763,8 @@ void main() {
 
     testWidgets('when false, Center widget wraps each item', (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
+        const _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               options: CarouselOptions(
                 disableCenter: false,
@@ -3748,8 +3786,8 @@ void main() {
   group('Vertical scrolling', () {
     testWidgets('scrolls vertically', (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
+        const _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               options: CarouselOptions(
                 scrollDirection: Axis.vertical,
@@ -3778,8 +3816,8 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
+        const _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               key: ValueKey('carousel'),
               options: CarouselOptions(
@@ -3797,8 +3835,8 @@ void main() {
 
       // Update with new initialPage
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
+        const _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               key: ValueKey('carousel'),
               options: CarouselOptions(
@@ -3818,8 +3856,8 @@ void main() {
 
     testWidgets('handles autoPlay toggle via options update', (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
+        const _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               key: ValueKey('carousel'),
               options: CarouselOptions(
@@ -3835,8 +3873,8 @@ void main() {
 
       // Enable auto play
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
+        const _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               key: ValueKey('carousel'),
               options: CarouselOptions(
@@ -3868,8 +3906,8 @@ void main() {
       final first = CarouselControllerX();
       final second = CarouselControllerX();
 
-      Widget build(CarouselControllerX controller) => MaterialApp(
-        home: Scaffold(
+      Widget build(CarouselControllerX controller) => _TestApp(
+        home: _TestScaffold(
           body: CarouselSlider(
             key: const ValueKey('carousel'),
             options: const CarouselOptions(
@@ -3904,8 +3942,8 @@ void main() {
       final first = CarouselControllerX();
       final second = CarouselControllerX();
 
-      Widget build(CarouselControllerX controller) => MaterialApp(
-        home: Scaffold(
+      Widget build(CarouselControllerX controller) => _TestApp(
+        home: _TestScaffold(
           body: CarouselSlider(
             key: const ValueKey('carousel'),
             options: const CarouselOptions(
@@ -3945,8 +3983,8 @@ void main() {
             items: const [Text('1'), Text('2'), Text('3')],
           );
 
-      Widget build(List<Widget> children) => MaterialApp(
-        home: Scaffold(body: Column(children: children)),
+      Widget build(List<Widget> children) => _TestApp(
+        home: _TestScaffold(body: Column(children: children)),
       );
 
       double? pageOf(WidgetTester tester, Key key) => tester
@@ -4019,8 +4057,8 @@ void main() {
     testWidgets('resets the position when enableInfiniteScroll changes', (
       tester,
     ) async {
-      Widget build(bool enableInfiniteScroll) => MaterialApp(
-        home: Scaffold(
+      Widget build(bool enableInfiniteScroll) => _TestApp(
+        home: _TestScaffold(
           body: CarouselSlider(
             key: const ValueKey('carousel'),
             options: CarouselOptions(
@@ -4047,8 +4085,8 @@ void main() {
     testWidgets('keeps the scroll position when unrelated options change', (
       tester,
     ) async {
-      Widget build(Duration autoPlayInterval) => MaterialApp(
-        home: Scaffold(
+      Widget build(Duration autoPlayInterval) => _TestApp(
+        home: _TestScaffold(
           body: CarouselSlider(
             key: const ValueKey('carousel'),
             options: CarouselOptions(
@@ -4098,8 +4136,8 @@ void main() {
     testWidgets('keeps the page controller when unrelated options change', (
       tester,
     ) async {
-      Widget build(Duration autoPlayInterval) => MaterialApp(
-        home: Scaffold(
+      Widget build(Duration autoPlayInterval) => _TestApp(
+        home: _TestScaffold(
           body: CarouselSlider(
             key: const ValueKey('carousel'),
             options: CarouselOptions(
@@ -4132,8 +4170,8 @@ void main() {
     testWidgets('a new autoPlayInterval restarts the running timer', (
       tester,
     ) async {
-      Widget build(Duration autoPlayInterval) => MaterialApp(
-        home: Scaffold(
+      Widget build(Duration autoPlayInterval) => _TestApp(
+        home: _TestScaffold(
           body: CarouselSlider(
             key: const ValueKey('carousel'),
             options: CarouselOptions(
@@ -4168,8 +4206,8 @@ void main() {
     testWidgets('recreates the page controller when viewportFraction changes', (
       tester,
     ) async {
-      Widget build(double viewportFraction) => MaterialApp(
-        home: Scaffold(
+      Widget build(double viewportFraction) => _TestApp(
+        home: _TestScaffold(
           body: CarouselSlider(
             key: const ValueKey('carousel'),
             options: CarouselOptions(
@@ -4204,8 +4242,8 @@ void main() {
       // first for the clearing to be observable.
       final controller = CarouselControllerX();
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
+        _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               carouselController: controller,
               options: const CarouselOptions(
@@ -4238,8 +4276,8 @@ void main() {
       final controller = CarouselControllerX();
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
+        _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               carouselController: controller,
               options: const CarouselOptions(
@@ -4263,8 +4301,8 @@ void main() {
 
       // And a carousel built later with the same controller is drivable.
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
+        _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               carouselController: controller,
               options: const CarouselOptions(
@@ -4300,8 +4338,8 @@ void main() {
       int? lastChangedIndex;
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
+        _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               carouselController: controller,
               options: const CarouselOptions(
@@ -4352,8 +4390,8 @@ void main() {
 
       // First: create carousel and scroll to page 1
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
+        _TestApp(
+          home: _TestScaffold(
             body: PageStorage(
               bucket: bucket,
               child: const CarouselSlider(
@@ -4377,8 +4415,8 @@ void main() {
       // Torn down and built again, not merely rebuilt: a carousel whose state
       // survives keeps its position without any storage being involved.
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
+        _TestApp(
+          home: _TestScaffold(
             body: PageStorage(bucket: bucket, child: const SizedBox()),
           ),
         ),
@@ -4386,8 +4424,8 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
+        _TestApp(
+          home: _TestScaffold(
             body: PageStorage(
               bucket: bucket,
               child: const CarouselSlider(
@@ -4437,9 +4475,9 @@ void main() {
       }
 
       await tester.pumpWidget(
-        MaterialApp(
+        _TestApp(
           navigatorKey: navigatorKey,
-          home: Scaffold(body: buildCarousel()),
+          home: _TestScaffold(body: buildCarousel()),
         ),
       );
 
@@ -4451,8 +4489,8 @@ void main() {
 
       // Push a new route
       navigatorKey.currentState!.push(
-        MaterialPageRoute<void>(
-          builder: (_) => const Scaffold(body: Text('Other')),
+        PageRouteBuilder<void>(
+          pageBuilder: (_, _, _) => const _TestScaffold(body: Text('Other')),
         ),
       );
       await tester.pumpAndSettle();
@@ -4475,8 +4513,8 @@ void main() {
       final bucket = PageStorageBucket();
       const pageKey = PageStorageKey<String>('carousel_enlarge_restore');
 
-      Widget build() => MaterialApp(
-        home: Scaffold(
+      Widget build() => _TestApp(
+        home: _TestScaffold(
           body: PageStorage(
             bucket: bucket,
             child: const CarouselSlider(
@@ -4552,8 +4590,8 @@ void main() {
       );
 
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
+        const _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               options: CarouselOptions(height: 400),
               items: [Text('Item 0'), Text('Item 1')],
@@ -4563,7 +4601,7 @@ void main() {
       );
       expect(disposed, isEmpty);
 
-      await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+      await tester.pumpWidget(const _TestApp(home: SizedBox()));
 
       expect(disposed, hasLength(1));
     });
@@ -4581,8 +4619,8 @@ void main() {
         () => FlutterMemoryAllocations.instance.removeListener(record),
       );
 
-      Widget build(double viewportFraction) => MaterialApp(
-        home: Scaffold(
+      Widget build(double viewportFraction) => _TestApp(
+        home: _TestScaffold(
           body: CarouselSlider(
             options: CarouselOptions(
               height: 400,
@@ -4604,8 +4642,8 @@ void main() {
   group('AutoPlay dispose safety', () {
     testWidgets('no crash when disposed during autoplay', (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
+        const _TestApp(
+          home: _TestScaffold(
             body: CarouselSlider(
               options: CarouselOptions(
                 autoPlay: true,
@@ -4626,7 +4664,7 @@ void main() {
 
       // Dispose by replacing widget
       await tester.pumpWidget(
-        const MaterialApp(home: Scaffold(body: Text('New Page'))),
+        const _TestApp(home: _TestScaffold(body: Text('New Page'))),
       );
 
       expect(find.text('New Page'), findsOneWidget);
