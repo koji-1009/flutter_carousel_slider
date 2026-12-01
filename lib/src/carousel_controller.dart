@@ -4,8 +4,10 @@ import 'package:flutter/widgets.dart';
 ///
 /// Part of [CarouselControllerX.setupCallbacks], which only [CarouselSlider]
 /// is meant to call.
-typedef PageChangeCallback =
-    Future<void> Function(Duration duration, Curve curve);
+typedef PageChangeCallback = Future<void> Function(
+  Duration duration,
+  Curve curve,
+);
 
 /// How [CarouselControllerX] asks its carousel to jump to an item.
 ///
@@ -17,8 +19,11 @@ typedef JumpToCallback = void Function(int page);
 ///
 /// Part of [CarouselControllerX.setupCallbacks], which only [CarouselSlider]
 /// is meant to call.
-typedef AnimateToPageCallback =
-    Future<void> Function(int page, Duration duration, Curve curve);
+typedef AnimateToPageCallback = Future<void> Function(
+  int page,
+  Duration duration,
+  Curve curve,
+);
 
 /// Controller to operate the [CarouselSlider]. It interacts with the widget through callbacks.
 ///

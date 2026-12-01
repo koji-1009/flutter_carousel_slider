@@ -14,8 +14,11 @@ import 'utils.dart';
 /// [CarouselOptions.enableInfiniteScroll] counts from the virtual offset the
 /// carousel scrolls around — useful as a [Hero] tag, where the same item
 /// appearing twice on screen would otherwise collide.
-typedef ExtendedIndexedWidgetBuilder =
-    Widget Function(BuildContext context, int index, int realIndex);
+typedef ExtendedIndexedWidgetBuilder = Widget Function(
+  BuildContext context,
+  int index,
+  int realIndex,
+);
 
 /// Reports the item now in the centre of the viewport, by index.
 typedef CarouselPageChangedCallback = void Function(int index);
@@ -458,9 +461,8 @@ class _CarouselSliderState extends State<CarouselSlider> {
                 if (page != null) {
                   currentPageValue = page;
                 } else {
-                  final restored = PageStorage.maybeOf(
-                    context,
-                  )?.readState(context);
+                  final restored = PageStorage.maybeOf(context)
+                      ?.readState(context);
                   currentPageValue = restored is double
                       ? restored
                       : _pageController.initialPage.toDouble();
