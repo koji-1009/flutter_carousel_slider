@@ -1,11 +1,10 @@
 import 'dart:async';
 
+import 'package:carousel_slider_x/src/carousel_controller.dart';
+import 'package:carousel_slider_x/src/carousel_options.dart';
+import 'package:carousel_slider_x/src/utils.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
-
-import 'carousel_controller.dart';
-import 'carousel_options.dart';
-import 'utils.dart';
 
 /// Builds one slide of a [CarouselSlider.builder].
 ///
