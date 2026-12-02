@@ -1,3 +1,7 @@
+/// @docImport 'package:carousel_slider_x/src/carousel_controller.dart';
+/// @docImport 'package:carousel_slider_x/src/carousel_slider.dart';
+library;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
@@ -34,6 +38,7 @@ enum CenterPageEnlargeStrategy {
 /// [pageViewKey], or swapping [height] for [aspectRatio], rebuilds the page
 /// view from scratch and loses the reader's place along with anything inside a
 /// slide.
+@immutable
 class CarouselOptions {
   /// Creates the options for a [CarouselSlider].
   const CarouselOptions({

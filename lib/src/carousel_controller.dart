@@ -1,3 +1,6 @@
+/// @docImport 'package:carousel_slider_x/src/carousel_slider.dart';
+library;
+
 import 'package:flutter/widgets.dart';
 
 /// How [CarouselControllerX] asks its carousel to step one page.

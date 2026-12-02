@@ -1,3 +1,10 @@
+## 8.0.2
+
+### Other
+
+* `CarouselOptions` is annotated with `@immutable`.
+* Enables stricter lint rules.
+
 ## 8.0.1
 
 ### Other
